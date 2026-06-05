@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nexus - Next-Gen Learning Dashboard
 
-## Getting Started
+A high-fidelity "Student Dashboard" prototype that fetches live data from Supabase. Built with a focus on "new edge" design, hardware-accelerated animations, zero layout shifts, and a buttery-smooth user experience.
 
-First, run the development server:
+## Features
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Bento Grid Layout**: A dynamic grid containing responsive tiles.
+- **Dark Mode Aesthetics**: Deep background tones (near-blacks and dark grays) accented by subtle, glowing gradients and abstract meshes.
+- **Framer Motion Animations**: 
+  - Staggered page load animations for Bento tiles.
+  - Card hover states with spring physics and zero layout shifts.
+  - Micro-interactions on sidebar navigation with `layoutId`.
+- **Server Components (RSC)**: Securely fetches dynamic course data from a Supabase PostgreSQL database.
+- **Suspense & Skeleton Loaders**: Implements `<Suspense>` boundaries to show skeleton loaders with a pulsing animation while data is being fetched.
+- **Graceful Error Handling**: Fallbacks using Next.js `error.tsx` if the database connection fails.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Framework**: Next.js (App Router)
+- **Database/BaaS**: Supabase
+- **Styling**: Tailwind CSS
+- **Animations**: Framer Motion
+- **Icons**: Lucide React
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Setup Instructions
 
-## Learn More
+1. Clone this repository.
+2. Run `npm install` to install dependencies.
+3. Create a Supabase project and run the SQL schema in `database.sql` to setup your `courses` table and seed data.
+4. Copy `.env.example` to `.env.local` and add your `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+5. Run `npm run dev` to start the development server.
 
-To learn more about Next.js, take a look at the following resources:
+## Architectural Choices
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Server/Client Component Split**: 
+  - Data fetching is handled entirely on the server within `src/app/page.tsx` using Next.js Server Components. This keeps the database connection secure and removes the need for client-side API calls.
+  - Interactive UI elements (like `Sidebar`, `HeroTile`, `CourseTile`, `ActivityTile`, and `BentoGrid`) are marked with `"use client"` because they rely heavily on Framer Motion hooks and state for animations. 
+- **Animation Strategy**: To achieve zero layout shifts on hover, all hover animations rely on CSS `transform` (via Framer Motion's `scale`) and `opacity` for gradient glows. By avoiding properties like `padding` or `margin` changes on hover, the layout remains completely stable.
+- **Tailwind v4 Integration**: Instead of the traditional `tailwind.config.ts`, this project uses the new Tailwind v4 approach with `@theme` directives directly in `globals.css` to define custom colors and custom utilities for the glassmorphism effects.
